@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Homelab Maintenance Manager — dispatcher.
+# Notification-only: tidak ada subcommand yang melakukan upgrade/pull/restart.
+set -euo pipefail
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+BASE="$(cd "$(dirname "$SELF")/.." && pwd)"
+SCRIPTS="$BASE/scripts"
+PY="${PYTHON:-python3}"
+
+usage() {
+    cat <<EOF
+Homelab Maintenance Manager (notification-only)
+
+Pemakaian: homelab-manager <command> [opsi]
+
+Command:
+  status                 Ringkasan kondisi + hasil pemeriksaan terakhir (tanpa network)
+  check [arch|docker]    Periksa update dan kirim notifikasi (default: keduanya)
+  backup [--dry-run]     Buat backup (dry-run hanya menampilkan rencana)
+  report [--json]        Laporan lengkap
+  test-telegram          Uji koneksi Telegram (token tidak ditampilkan)
+  timers                 Status systemd user timer
+  logs [N]               Tampilkan N baris log terakhir (default 50)
+  help                   Tampilkan bantuan ini
+
+Semua command hanya membaca. Tidak ada update/pull/restart otomatis.
+Direktori: $BASE
+EOF
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+    status)
+        exec "$PY" "$SCRIPTS/report.py" --short "$@"
+        ;;
+    check)
+        target="${1:-all}"
+        shift || true
+        rc=0
+        case "$target" in
+            arch)   "$PY" "$SCRIPTS/check_arch.py" "$@" || rc=$? ;;
+            docker) "$PY" "$SCRIPTS/check_docker.py" "$@" || rc=$? ;;
+            all)
+                "$PY" "$SCRIPTS/check_arch.py" "$@" || rc=$?
+                "$PY" "$SCRIPTS/check_docker.py" "$@" || rc=$?
+                ;;
+            *) echo "target tidak dikenal: $target (arch|docker|all)" >&2; exit 2 ;;
+        esac
+        exit "$rc"
+        ;;
+    backup)
+        exec "$PY" "$SCRIPTS/backup.py" "$@"
+        ;;
+    report)
+        exec "$PY" "$SCRIPTS/report.py" "$@"
+        ;;
+    test-telegram)
+        exec "$PY" "$SCRIPTS/test_telegram.py" "$@"
+        ;;
+    timers)
+        systemctl --user list-timers 'homelab-manager-*' --all --no-pager
+        echo
+        systemctl --user list-units 'homelab-manager-*' --all --no-pager
+        ;;
+    logs)
+        exec tail -n "${1:-50}" "$BASE/logs/manager.log"
+        ;;
+    help|-h|--help)
+        usage
+        ;;
+    *)
+        echo "command tidak dikenal: $cmd" >&2
+        usage
+        exit 2
+        ;;
+esac

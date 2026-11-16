@@ -1,0 +1,17 @@
+[Unit]
+Description=Homelab Manager — laporan maintenance mingguan
+Documentation=file:///home/server/homelab-manager/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/home/server/homelab-manager/bin/homelab-manager report --notify
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=5min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/server/homelab-manager

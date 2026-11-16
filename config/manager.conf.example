@@ -1,0 +1,58 @@
+# Contoh konfigurasi Homelab Maintenance Manager.
+# Salin ke config/manager.conf lalu sesuaikan dengan server Anda:
+#   cp config/manager.conf.example config/manager.conf
+#   chmod 600 config/manager.conf
+# File manager.conf tidak di-commit karena berisi path/nama container lokal.
+# Tidak ada secret di sini; token Telegram ada di config/telegram.env.
+
+[general]
+server_name = My Homelab
+timezone = Asia/Jakarta
+log_file = logs/manager.log
+state_file = state/state.json
+
+[telegram]
+env_file = config/telegram.env
+
+[arch]
+enabled = true
+aur_enabled = true
+# Batas waktu sinkronisasi DB sementara pacman (detik)
+sync_timeout = 300
+
+[docker]
+enabled = true
+# Batas waktu per request registry (detik)
+timeout = 25
+# Lewati image yang mengandung salah satu kata ini (dipisah koma)
+skip_images =
+# Direktori yang dipindai untuk compose file (dipisah koma)
+compose_roots = /home/server/homelab,/home/server/gubay,/home/server/dockge
+
+[notify]
+# Kirim pesan walau tidak ada update? (default: tidak, agar tidak spam)
+notify_no_updates = false
+# Kirim ulang notifikasi untuk update yang sama, maksimal setiap N jam (0 = sekali saja)
+repeat_hours = 24
+# Jeda minimal notifikasi kegagalan yang identik (menit)
+failure_repeat_minutes = 60
+
+[backup]
+enabled = true
+backup_root = backups
+keep_daily = 7
+keep_weekly = 4
+weekly_day = sunday
+min_free_gb = 10
+# Cakupan (ubah hanya setelah disetujui)
+include_crafty_config = true
+include_crafty_servers = false
+include_git = false
+include_htdocs_volume = false
+include_tailscale_state = false
+# Container database (dump konsisten tanpa stop container).
+# Ganti dengan nama container/user/database di server Anda.
+pg_container = postgres
+pg_user = app
+pg_db = app
+mariadb_container = mariadb

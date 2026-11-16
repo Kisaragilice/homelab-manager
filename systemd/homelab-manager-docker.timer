@@ -1,0 +1,12 @@
+[Unit]
+Description=Homelab Manager — timer pemeriksaan image Docker
+
+[Timer]
+OnCalendar=*-*-* 06:30:00 Asia/Jakarta
+Persistent=true
+RandomizedDelaySec=10m
+AccuracySec=1m
+Unit=homelab-manager-docker.service
+
+[Install]
+WantedBy=timers.target

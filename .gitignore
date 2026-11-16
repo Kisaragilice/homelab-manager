@@ -1,0 +1,39 @@
+# Secrets and machine-specific configuration -------------------------------
+# These files stay local; commit the matching *.example instead.
+config/telegram.env
+config/manager.conf
+web/config/web.env
+
+# Runtime data --------------------------------------------------------------
+backups/
+logs/
+state/
+web/data/
+web/logs/
+*.log
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.lock
+
+# Python --------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / frontend build -----------------------------------------------------
+node_modules/
+web/frontend/dist/
+.vite/
+
+# Editor / OS ---------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

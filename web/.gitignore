@@ -1,0 +1,9 @@
+# Local build/runtime artifacts — intentionally not part of the source tree.
+.venv/
+node_modules/
+dist/
+data/
+logs/
+config/web.env
+__pycache__/
+*.pyc

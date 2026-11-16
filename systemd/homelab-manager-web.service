@@ -1,0 +1,34 @@
+[Unit]
+Description=Homelab Manager — web dashboard
+Documentation=file:///home/server/homelab-manager/web/README.md
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+# This is a systemd *user* unit: it runs as `server` through user@1000.service.
+# There is deliberately no User= directive (user units always run as that user).
+Type=simple
+WorkingDirectory=/home/server/homelab-manager/web/backend
+EnvironmentFile=/home/server/homelab-manager/web/config/web.env
+ExecStart=/home/server/homelab-manager/web/backend/.venv/bin/python -m app
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+KillMode=mixed
+
+# Minimal privileges (mirrors the maintenance units).
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+# The app must read the manager tree and may write only runtime data and the
+# explicitly managed integration points below.
+ReadWritePaths=/home/server/homelab-manager /home/server/.config/systemd/user /home/server/dockge /home/server/homelab /home/server/gubay
+
+[Install]
+WantedBy=default.target

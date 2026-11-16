@@ -1,0 +1,12 @@
+[Unit]
+Description=Homelab Manager — timer laporan maintenance mingguan
+
+[Timer]
+OnCalendar=Mon *-*-* 07:00:00 Asia/Jakarta
+Persistent=true
+RandomizedDelaySec=15m
+AccuracySec=1m
+Unit=homelab-manager-report.service
+
+[Install]
+WantedBy=timers.target
