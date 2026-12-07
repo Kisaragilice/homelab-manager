@@ -355,25 +355,68 @@ systemctl --user status homelab-manager-arch.service
 journalctl --user -u homelab-manager-arch.service -n 50 --no-pager
 ```
 
-### Mengaktifkan / menonaktifkan
+### Mengaktifkan / menonaktifkan semua proses
+
+Aktifkan dashboard dan seluruh timer maintenance:
 
 ```bash
-# aktifkan
-systemctl --user enable --now homelab-manager-arch.timer
-systemctl --user enable --now homelab-manager-docker.timer
-systemctl --user enable --now homelab-manager-backup.timer
-systemctl --user enable --now homelab-manager-report.timer
+systemctl --user enable --now homelab-manager-web.service
+systemctl --user enable --now \
+  homelab-manager-arch.timer \
+  homelab-manager-docker.timer \
+  homelab-manager-backup.timer \
+  homelab-manager-report.timer
 
 # cek
+systemctl --user status homelab-manager-web.service
 homelab-manager timers
 systemctl --user list-timers 'homelab-manager-*'
-
-# nonaktifkan sementara (timer berhenti, unit tetap terpasang)
-systemctl --user stop homelab-manager-arch.timer
-
-# nonaktifkan permanen
-systemctl --user disable --now homelab-manager-arch.timer
 ```
+
+Matikan **sementara** (kembali jalan setelah reboot karena masih enabled):
+
+```bash
+systemctl --user stop homelab-manager-web.service
+systemctl --user stop \
+  homelab-manager-arch.timer \
+  homelab-manager-docker.timer \
+  homelab-manager-backup.timer \
+  homelab-manager-report.timer
+```
+
+Matikan **permanen** (tidak jalan lagi setelah reboot):
+
+```bash
+# dashboard web
+systemctl --user disable --now homelab-manager-web.service
+
+# 4 timer maintenance
+systemctl --user disable --now \
+  homelab-manager-arch.timer \
+  homelab-manager-docker.timer \
+  homelab-manager-backup.timer \
+  homelab-manager-report.timer
+
+# hentikan service yang mungkin sedang berjalan
+systemctl --user stop \
+  homelab-manager-arch.service \
+  homelab-manager-docker.service \
+  homelab-manager-backup.service \
+  homelab-manager-report.service
+```
+
+Cek tidak ada proses yang tersisa:
+
+```bash
+systemctl --user is-active homelab-manager-web.service
+systemctl --user list-timers --all | grep homelab-manager
+pgrep -af 'homelab-manager|python -m app'
+```
+
+Jika `pgrep` tidak menampilkan apa pun, tidak ada proses projek yang berjalan.
+
+> **Jangan matikan `dockge-sync-stacks.timer`.** Timer tersebut bukan bagian
+> Homelab Manager dan mengelola sinkronisasi stack Dockge.
 
 Menjalankan `systemctl --user start homelab-manager-arch.service` **tidak**
 melakukan update paket; ia hanya memeriksa dan mengirim notifikasi.

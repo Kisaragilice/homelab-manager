@@ -316,11 +316,14 @@ terminal, dan saat lewat systemd masuk ke journal.
 ## 11. Menghentikan dashboard
 
 - Manual: `Ctrl+C` di terminal.
-- Service: `systemctl --user stop homelab-manager-web.service`.
+- Service sementara: `systemctl --user stop homelab-manager-web.service`.
+- Service permanen (tidak aktif setelah reboot):
+  `systemctl --user disable --now homelab-manager-web.service`.
 - Pastikan port bebas: `ss -tlnp | grep 8090`.
 
 Menghentikan dashboard tidak memengaruhi timer maintenance, container, atau
-backup.
+backup. Untuk mematikan dashboard **dan** seluruh timer Homelab Manager, lihat
+[README root §8](../README.md#8-systemd-timer).
 
 ---
 
